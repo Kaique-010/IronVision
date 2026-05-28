@@ -1,0 +1,60 @@
+{% extends 'deteccao/base.html' %}
+
+{% block title %}Lista FVL - IronVision{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="text-3xl font-bold text-white mb-2">Frutas, Verduras e Legumes</h2>
+    <p class="text-gray-400">Gerencie seus itens cadastrados para treinamento do modelo</p>
+</div>
+
+<div class="flex justify-between items-center mb-6">
+    <div class="flex space-x-2">
+        <a href="{% url 'lista_deteccoes' %}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">Todos</a>
+    </div>
+    <a href="{% url 'criar_deteccao' %}" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2">
+        <span>+ Novo FVL</span>
+    </a>
+</div>
+
+{% if deteccoes %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for deteccao in deteccoes %}
+            <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl border border-gray-700 overflow-hidden hover:border-green-500 transition-all duration-300">
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-white mb-1">{{ deteccao.tipo_fvl }}</h3>
+                            <div class="flex space-x-2">
+                                <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs font-medium">{{ deteccao.get_qualidade_display }}</span>
+                                <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-medium">{{ deteccao.get_tamanho_display }}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-2xl font-bold text-green-400">{{ deteccao.imagens.count }}</span>
+                            <p class="text-xs text-gray-400">imagens</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 text-sm text-gray-400 mb-4">
+                        <p>Confiança: <span class="text-white">{{ deteccao.confianca|default:"0.00" }}</span></p>
+                        <p>Criado em: <span class="text-white">{{ deteccao.criado_em|date:"d/m/Y H:i" }}</span></p>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <a href="{% url 'detalhes_deteccao' deteccao.pk %}" class="flex-1 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors text-center text-sm">Ver Detalhes</a>
+                        <a href="{% url 'deletar_deteccao' deteccao.pk %}" class="px-4 py-2 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600/40 transition-colors text-sm">🗑️</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-16">
+        <div class="text-6xl mb-4">🍅</div>
+        <h3 class="text-2xl font-bold text-white mb-2">Nenhum FVL cadastrado</h3>
+        <p class="text-gray-400 mb-6">Comece cadastrando frutas, verduras ou legumes para treinar o modelo</p>
+        <a href="{% url 'criar_deteccao' %}" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">+ Cadastrar Primeiro FVL</a>
+    </div>
+{% endif %}
+{% endblock %}

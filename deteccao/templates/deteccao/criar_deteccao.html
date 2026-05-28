@@ -1,0 +1,50 @@
+{% extends 'deteccao/base.html' %}
+
+{% block title %}Cadastrar FVL - IronVision{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="text-3xl font-bold text-white mb-2">Cadastrar Novo FVL</h2>
+    <p class="text-gray-400">Adicione uma nova fruta, verdura ou legume ao sistema de treinamento</p>
+</div>
+
+<div class="max-w-2xl">
+    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl border border-gray-700 p-8">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="space-y-6">
+                <div>
+                    <label for="{{ form.tipo_fvl.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">Tipo FVL</label>
+                    {{ form.tipo_fvl }}
+                    {% if form.tipo_fvl.errors %}
+                        <p class="mt-1 text-sm text-red-400">{{ form.tipo_fvl.errors }}</p>
+                    {% endif %}
+                    <p class="mt-1 text-xs text-gray-500">Ex: Tomate, Alface, Cenoura, Banana, etc.</p>
+                </div>
+
+                <div>
+                    <label for="{{ form.qualidade.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">Qualidade</label>
+                    {{ form.qualidade }}
+                    {% if form.qualidade.errors %}
+                        <p class="mt-1 text-sm text-red-400">{{ form.qualidade.errors }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.tamanho.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">Tamanho</label>
+                    {{ form.tamanho }}
+                    {% if form.tamanho.errors %}
+                        <p class="mt-1 text-sm text-red-400">{{ form.tamanho.errors }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="flex space-x-4 pt-4">
+                    <a href="{% url 'lista_deteccoes' %}" class="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors">Cancelar</a>
+                    <button type="submit" class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">Cadastrar FVL</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

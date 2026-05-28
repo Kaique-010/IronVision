@@ -1,0 +1,286 @@
+{% extends 'deteccao/base.html' %}
+
+{% block title %}Capturar Treinamento - IronVision{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="text-3xl font-bold text-white mb-2">Capturar Imagens de Treinamento</h2>
+    <p class="text-gray-400">Capture imagens pela câmera para treinar o modelo de classificação</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+        <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl border border-gray-700 p-6">
+            <div class="relative">
+                <video id="video" autoplay playsinline class="w-full rounded-lg bg-black"></video>
+                <canvas id="canvas" class="hidden"></canvas>
+
+                <!-- Capture Preview -->
+                <div id="capture-preview" class="absolute top-4 right-4 hidden">
+                    <img id="preview-image" class="w-32 h-32 object-cover rounded-lg border-2 border-green-500">
+                </div>
+            </div>
+
+            <div class="flex space-x-4 mt-4">
+                <button id="start-camera"
+                    class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">📷
+                    Iniciar Câmera</button>
+                <button id="stop-camera"
+                    class="flex-1 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium hidden">⏹️
+                    Parar Câmera</button>
+                <button id="capture-image"
+                    class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium hidden">📸
+                    Capturar</button>
+                <button id="save-training"
+                    class="flex-1 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium hidden">💾
+                    Salvar Treinamento</button>
+            </div>
+
+            <div class="mt-4 p-4 bg-gray-700/50 rounded-lg">
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-300 text-sm">Imagens para esta combinação:</span>
+                    <span id="combination-count" class="text-white font-bold">0</span>
+                </div>
+                <div class="mt-2">
+                    <div class="w-full bg-gray-600 rounded-full h-2">
+                        <div id="progress-bar" class="bg-green-500 h-2 rounded-full transition-all" style="width: 0%">
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Meta: 5 imagens por combinação</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-1">
+        <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl border border-gray-700 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Classificação da Imagem</h3>
+
+            <form id="training-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Tipo FVL</label>
+                    <input type="text" id="tipo_fvl" placeholder="Ex: Tomate, Alface, Cenoura"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-gray-700 text-white">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Qualidade</label>
+                    <select id="qualidade"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-gray-700 text-white">
+                        <option value="">Selecione...</option>
+                        <option value="premium">Premium</option>
+                        <option value="bom">Bom</option>
+                        <option value="ruim">Ruim</option>
+                        <option value="descartavel">Descartável</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Tamanho</label>
+                    <select id="tamanho"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-gray-700 text-white">
+                        <option value="">Selecione...</option>
+                        <option value="pequeno">Pequeno</option>
+                        <option value="medio">Médio</option>
+                        <option value="grande">Grande</option>
+                    </select>
+                </div>
+
+                <div class="pt-4 border-t border-gray-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-400 text-sm">Imagens capturadas nesta sessão</span>
+                        <span id="session-count" class="text-white font-bold">0</span>
+                    </div>
+                </div>
+            </form>
+
+            <div class="mt-6 pt-6 border-t border-gray-700">
+                <h4 class="text-sm font-medium text-gray-300 mb-3">Instruções</h4>
+                <ol class="text-sm text-gray-400 space-y-2 list-decimal list-inside">
+                    <li>Inicie a câmera</li>
+                    <li>Posicione o objeto</li>
+                    <li>Capture a imagem</li>
+                    <li>Selecione tipo, qualidade e tamanho</li>
+                    <li>Salve como treinamento</li>
+                    <li>Repita para mais imagens</li>
+                    <li>Execute: python manage.py train_fvl</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let video = document.getElementById('video');
+    let canvas = document.getElementById('canvas');
+    let stream = null;
+    let capturedImageData = null;
+    let sessionCount = 0;
+
+    document.getElementById('start-camera').addEventListener('click', startCamera);
+    document.getElementById('stop-camera').addEventListener('click', stopCamera);
+    document.getElementById('capture-image').addEventListener('click', captureImage);
+    document.getElementById('save-training').addEventListener('click', saveTraining);
+
+    // Add event listeners to form fields to update count
+    document.getElementById('tipo_fvl').addEventListener('input', updateCombinationCount);
+    document.getElementById('qualidade').addEventListener('change', updateCombinationCount);
+    document.getElementById('tamanho').addEventListener('change', updateCombinationCount);
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            video.srcObject = stream;
+
+            document.getElementById('start-camera').classList.add('hidden');
+            document.getElementById('stop-camera').classList.remove('hidden');
+            document.getElementById('capture-image').classList.remove('hidden');
+        } catch (err) {
+            alert('Erro ao acessar câmera: ' + err.message);
+        }
+    }
+
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            video.srcObject = null;
+            stream = null;
+        }
+
+        document.getElementById('start-camera').classList.remove('hidden');
+        document.getElementById('stop-camera').classList.add('hidden');
+        document.getElementById('capture-image').classList.add('hidden');
+        document.getElementById('save-training').classList.add('hidden');
+        document.getElementById('capture-preview').classList.add('hidden');
+        capturedImageData = null;
+    }
+
+    function captureImage() {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+
+        capturedImageData = canvas.toDataURL('image/jpeg');
+
+        // Show preview
+        const previewImg = document.getElementById('preview-image');
+        previewImg.src = capturedImageData;
+        document.getElementById('capture-preview').classList.remove('hidden');
+
+        document.getElementById('save-training').classList.remove('hidden');
+    }
+
+    function saveTraining() {
+        if (!capturedImageData) {
+            alert('Capture uma imagem primeiro');
+            return;
+        }
+
+        const tipoFvl = document.getElementById('tipo_fvl').value;
+        const qualidade = document.getElementById('qualidade').value;
+        const tamanho = document.getElementById('tamanho').value;
+
+        if (!tipoFvl || !qualidade || !tamanho) {
+            alert('Preencha todos os campos (tipo, qualidade, tamanho)');
+            return;
+        }
+
+        fetch('{% url "salvar_imagem_treinamento" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                image: capturedImageData,
+                tipo_fvl: tipoFvl,
+                qualidade: qualidade,
+                tamanho: tamanho
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    sessionCount++;
+                    document.getElementById('session-count').textContent = sessionCount;
+
+                    // Clear form
+                    document.getElementById('tipo_fvl').value = '';
+                    document.getElementById('qualidade').value = '';
+                    document.getElementById('tamanho').value = '';
+
+                    // Hide preview
+                    document.getElementById('capture-preview').classList.add('hidden');
+                    capturedImageData = null;
+                    document.getElementById('save-training').classList.add('hidden');
+
+                    showNotification(`Imagem salva! Total para ${tipoFvl}: ${data.total_imagens}`);
+                    updateCombinationCount();
+                } else {
+                    alert('Erro ao salvar: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                alert('Erro ao salvar imagem');
+            });
+    }
+
+    function updateCombinationCount() {
+        const tipoFvl = document.getElementById('tipo_fvl').value;
+        const qualidade = document.getElementById('qualidade').value;
+        const tamanho = document.getElementById('tamanho').value;
+
+        if (!tipoFvl || !qualidade || !tamanho) {
+            document.getElementById('combination-count').textContent = '0/5';
+            document.getElementById('progress-bar').style.width = '0%';
+            return;
+        }
+
+        fetch(`{% url 'verificar_imagens_combinacao' %}?tipo_fvl=${encodeURIComponent(tipoFvl)}&qualidade=${qualidade}&tamanho=${tamanho}`)
+            .then(response => response.json())
+            .then(data => {
+                const count = data.count;
+                document.getElementById('combination-count').textContent = `${count}/5`;
+
+                const percentage = Math.min((count / 5) * 100, 100);
+                document.getElementById('progress-bar').style.width = percentage + '%';
+
+                if (count >= 5) {
+                    document.getElementById('progress-bar').classList.remove('bg-green-500');
+                    document.getElementById('progress-bar').classList.add('bg-blue-500');
+                } else {
+                    document.getElementById('progress-bar').classList.remove('bg-blue-500');
+                    document.getElementById('progress-bar').classList.add('bg-green-500');
+                }
+            })
+            .catch(error => console.error('Erro:', error));
+    }
+
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

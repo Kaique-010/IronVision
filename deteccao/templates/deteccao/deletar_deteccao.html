@@ -1,0 +1,48 @@
+{% extends 'deteccao/base.html' %}
+
+{% block title %}Deletar {{ deteccao.tipo_fvl }} - IronVision{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl border border-gray-700 p-8">
+        <div class="text-center mb-6">
+            <div class="text-6xl mb-4">⚠️</div>
+            <h2 class="text-2xl font-bold text-white mb-2">Confirmar Exclusão</h2>
+            <p class="text-gray-400">Tem certeza que deseja deletar este FVL?</p>
+        </div>
+
+        <div class="bg-gray-700/50 rounded-lg p-6 mb-6">
+            <div class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <p class="text-gray-400">Tipo</p>
+                    <p class="text-white font-medium">{{ deteccao.tipo_fvl }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-400">Qualidade</p>
+                    <p class="text-white font-medium">{{ deteccao.get_qualidade_display }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-400">Tamanho</p>
+                    <p class="text-white font-medium">{{ deteccao.get_tamanho_display }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-400">Imagens</p>
+                    <p class="text-white font-medium">{{ deteccao.imagens.count }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-6">
+            <p class="text-red-400 text-sm">⚠️ Esta ação não pode ser desfeita. Todas as imagens de treinamento associadas também serão removidas.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="flex space-x-4">
+                <a href="{% url 'detalhes_deteccao' deteccao.pk %}" class="flex-1 px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors text-center">Cancelar</a>
+                <button type="submit" class="flex-1 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">Confirmar Exclusão</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

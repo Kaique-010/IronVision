@@ -1,0 +1,39 @@
+{% extends 'deteccao/base.html' %}
+
+{% block title %}Deletar Imagem - IronVision{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-gray-800/50 backdrop-blur-lg rounded-xl border border-gray-700 p-8">
+        <div class="text-center mb-6">
+            <div class="text-6xl mb-4">🗑️</div>
+            <h2 class="text-2xl font-bold text-white mb-2">Confirmar Exclusão de Imagem</h2>
+            <p class="text-gray-400">Tem certeza que deseja deletar esta imagem de treinamento?</p>
+        </div>
+
+        <div class="bg-gray-700/50 rounded-lg p-6 mb-6">
+            <div class="flex items-center space-x-4">
+                <img src="{{ imagem.imagem.url }}" alt="{{ imagem.deteccao.tipo_fvl }}" class="w-32 h-32 object-cover rounded-lg">
+                <div class="flex-1">
+                    <p class="text-gray-400 text-sm">FVL</p>
+                    <p class="text-white font-medium">{{ imagem.deteccao.tipo_fvl }}</p>
+                    <p class="text-gray-400 text-sm mt-2">Adicionada em</p>
+                    <p class="text-white font-medium">{{ imagem.criado_em|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-6">
+            <p class="text-red-400 text-sm">⚠️ Esta ação não pode ser desfeita. A imagem será permanentemente removida do sistema de treinamento.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="flex space-x-4">
+                <a href="{% url 'detalhes_deteccao' imagem.deteccao.pk %}" class="flex-1 px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors text-center">Cancelar</a>
+                <button type="submit" class="flex-1 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">Confirmar Exclusão</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
